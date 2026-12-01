@@ -13,6 +13,11 @@ namespace pluginMarkdown
             // register filetype
             FileTypes.MarkdownFile fileType = new FileTypes.MarkdownFile();
             CodeEditor2.Global.FileTypes.Add(fileType.ID, fileType);
+
+            // The node for this file type: the data layer no longer creates
+            // nodes (it must not name the UI), so each plugin registers its own.
+            CodeEditor2.NavigatePanel.NavigateNodeFactory.Register<Data.MarkdownFile>(
+                file => new NavigatePanel.MarkdownFileNode(file));
             return true;
         }
 

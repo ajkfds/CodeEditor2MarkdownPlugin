@@ -36,11 +36,6 @@ namespace pluginMarkdown.Data
 
 
 
-        protected override CodeEditor2.NavigatePanel.NavigatePanelNode CreateNode()
-        {
-            return new NavigatePanel.MarkdownFileNode(this);
-        }
-
         public override DocumentParser CreateDocumentParser(DocumentParser.ParseModeEnum parseMode, System.Threading.CancellationToken? token)
         {
             if(parseMode==DocumentParser.ParseModeEnum.EditParse) StartAsyncPreviewUpdate();
@@ -57,12 +52,25 @@ namespace pluginMarkdown.Data
             StartAsyncPreviewUpdate();
         }
 
+        /// <summary>
+        /// Asks the file's node to refresh the preview.
+        /// </summary>
+        /// <remarks>
+        /// The data layer no longer holds a node reference (it must not name the
+        /// UI), so the node is looked up through the factory the plugin registered.
+        /// The lookup is by weak reference, so a file whose node is gone simply
+        /// skips the refresh.
+        /// </remarks>
         private void StartAsyncPreviewUpdate()
         {
             Dispatcher.UIThread.InvokeAsync(
             new Action(async () =>
             {
-                await ((NavigatePanel.MarkdownFileNode)NavigatePanelNode).UpdatePreView();
+                if (CodeEditor2.NavigatePanel.NavigateNodeFactory.GetNode(this)
+                    is NavigatePanel.MarkdownFileNode node)
+                {
+                    await node.UpdatePreView();
+                }
             })
             );
         }
